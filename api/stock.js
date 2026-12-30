@@ -81,7 +81,7 @@ export default async function handler(req, res) {
 
   try {
     const apiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey.trim()}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey.trim()}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -108,7 +108,6 @@ export default async function handler(req, res) {
 
     const data = await apiRes.json();
 
-    // 실제 Gemini API 에러가 있을 경우 화면에 그대로 표시
     if (!apiRes.ok || data.error) {
       const errMsg = data?.error?.message || `HTTP ${apiRes.status} 오류`;
       return res.status(apiRes.status || 500).json({ error: `Gemini API 오류: ${errMsg}` });
