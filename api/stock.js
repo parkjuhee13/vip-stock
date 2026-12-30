@@ -1,0 +1,120 @@
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  const { query } = req.body || {};
+  if (!query || !query.trim()) {
+    return res.status(400).json({ error: "종목명 또는 티커를 입력해 주세요." });
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return res.status(500).json({ error: "서버에 GEMINI_API_KEY가 설정되지 않았습니다." });
+  }
+
+  const systemPrompt = `당신은 유진투자증권 여의도WM센터 VIP 고객용 리서치 애널리스트입니다.
+사용자가 입력한 국내 또는 해외 상장 종목에 대해 반드시 아래 JSON 형식으로만 정확하고 균형 잡힌 기업 분석 데이터를 반환하세요.
+모든 연도(year)는 "23", "24", "25", "26", "27", "28" 같은 2자리 문자열로 작성하고,
+증감(chg)은 "▲35.2%", "▼12.4%", "-" 형식으로 작성하세요.
+부문별 매출(sales)은 간결하게(예: "130.1조", "$115.2B", "약 60%") 작성하세요.`;
+
+  const responseSchema = {
+    type: "OBJECT",
+    properties: {
+      name: { type: "STRING" },
+      code: { type: "STRING" },
+      currency: { type: "STRING" },
+      currentPrice: { type: "STRING" },
+      tags: { type: "ARRAY", items: { type: "STRING" } },
+      summary: { type: "STRING" },
+      segmentsNote: { type: "STRING" },
+      segments: {
+        type: "ARRAY",
+        items: {
+          type: "OBJECT",
+          properties: {
+            dept: { type: "STRING" },
+            desc: { type: "STRING" },
+            sales: { type: "STRING" },
+          },
+          required: ["dept", "desc", "sales"],
+        },
+      },
+      bullets: { type: "ARRAY", items: { type: "STRING" } },
+      priceEpsNote: { type: "STRING" },
+      quarterlyTitle: { type: "STRING" },
+      quarterlySummary: { type: "STRING" },
+      rows: {
+        type: "ARRAY",
+        items: {
+          type: "OBJECT",
+          properties: {
+            year: { type: "STRING" },
+            eps: { type: "NUMBER" },
+            epsDisplay: { type: "STRING" },
+            price: { type: "NUMBER" },
+            isEstimate: { type: "BOOLEAN" },
+            chg: { type: "STRING" },
+            opm: { type: "NUMBER" },
+            roe: { type: "NUMBER" },
+            debt: { type: "NUMBER" },
+          },
+          required: ["year", "eps", "epsDisplay", "isEstimate", "chg"],
+        },
+      },
+      footnote: { type: "STRING" },
+    },
+    required: [
+      "name",
+      "code",
+      "currency",
+      "currentPrice",
+      "tags",
+      "summary",
+      "segments",
+      "bullets",
+      "quarterlySummary",
+      "rows",
+    ],
+  };
+
+  try {
+    const apiRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [
+            {
+              role: "user",
+              parts: [
+                {
+                  text: `종목명 또는 티커: ${query.trim()}\n최신 실적 및 컨센서스 기준으로 한 장 분석 데이터를 생성해 주세요.`,
+                },
+              ],
+            },
+          ],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema,
+            temperature: 0.2,
+          },
+        }),
+      }
+    );
+
+    const data = await apiRes.json();
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!rawText) {
+      return res.status(502).json({ error: "종목 데이터를 생성하지 못했습니다." });
+    }
+
+    const parsed = JSON.parse(rawText);
+    return res.status(200).json(parsed);
+  } catch (err) {
+    return res.status(500).json({ error: "서버 요청 중 오류가 발생했습니다." });
+  }
+}
