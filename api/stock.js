@@ -18,7 +18,7 @@ export default async function handler(req, res) {
 
 [필수 규칙 - 반드시 준수]
 1. rows 배열에는 반드시 "23", "24", "25", "26", "27", "28" 총 6개 연도 데이터를 모두 빠짐없이 순서대로 포함해야 합니다. (절대 3개만 생성하지 마세요.)
-2. "23", "24", "25"는 확정치(isEstimate: false 또는 25년은 추정치 가능), "26", "27", "28"은 컨센서스/추정치(isEstimate: true)로 작성하세요.
+2. "23", "24", "25"는 반드시 확정치(isEstimate: false)로 작성하고, "26", "27", "28"만 컨센서스/추정치(isEstimate: true)로 작성하세요.
 3. 각 연도마다 eps, epsDisplay, price, opm, roe, debt 값을 모두 숫자로 채워 넣으세요.
 4. 증감(chg)은 전년 대비 EPS 증감률을 "▲35.2%", "▼12.4%", "-" 형식으로 작성하세요.
 5. 부문별 매출(sales)은 간결하게(예: "130.1조", "$115.2B", "약 60%") 작성하세요.
@@ -93,7 +93,7 @@ export default async function handler(req, res) {
           {
             text: `종목명 또는 티커: ${query.trim()}
 최신 실적 및 컨센서스 기준으로 한 장 분석 데이터를 생성해 주세요.
-중요: rows 배열에는 반드시 2023년("23")부터 2028년("28")까지 총 6개 연도("23", "24", "25", "26", "27", "28")가 모두 들어가야 합니다.`,
+중요: rows 배열에는 반드시 2023년("23")부터 2028년("28")까지 총 6개 연도가 모두 들어가야 하며, "23", "24", "25"는 확정치(isEstimate: false), "26", "27", "28"은 추정치(isEstimate: true)입니다.`,
           },
         ],
       },
@@ -125,13 +125,21 @@ export default async function handler(req, res) {
         if (rawText) {
           const parsed = JSON.parse(rawText);
 
-          // 자체 서비스/리서치 관련 태그가 섞여 나오면 자동 제거
+          // 자체 서비스/리서치 관련 태그 제거
           if (Array.isArray(parsed.tags)) {
             parsed.tags = parsed.tags.filter(
               (t) =>
                 typeof t === "string" &&
                 !/(유진|vip|리서치)/i.test(t)
             );
+          }
+
+          // 23, 24, 25년은 확정치(false), 26, 27, 28년은 추정치(true)로 강제 고정
+          if (Array.isArray(parsed.rows)) {
+            parsed.rows = parsed.rows.map((row) => ({
+              ...row,
+              isEstimate: Number(row.year) >= 26,
+            }));
           }
 
           return res.status(200).json(parsed);
