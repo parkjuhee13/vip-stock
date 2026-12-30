@@ -21,7 +21,8 @@ export default async function handler(req, res) {
 2. "23", "24", "25"는 확정치(isEstimate: false 또는 25년은 추정치 가능), "26", "27", "28"은 컨센서스/추정치(isEstimate: true)로 작성하세요.
 3. 각 연도마다 eps, epsDisplay, price, opm, roe, debt 값을 모두 숫자로 채워 넣으세요.
 4. 증감(chg)은 전년 대비 EPS 증감률을 "▲35.2%", "▼12.4%", "-" 형식으로 작성하세요.
-5. 부문별 매출(sales)은 간결하게(예: "130.1조", "$115.2B", "약 60%") 작성하세요.`;
+5. 부문별 매출(sales)은 간결하게(예: "130.1조", "$115.2B", "약 60%") 작성하세요.
+6. tags 배열에는 해당 기업의 산업·핵심 사업·테마 키워드만 2~3개 넣으세요. '유진투자증권', '유진VIP리서치', 'VIP', '리서치' 같은 자체 기관명이나 서비스명은 절대 포함하지 마세요.`;
 
   const responseSchema = {
     type: "OBJECT",
@@ -122,7 +123,18 @@ export default async function handler(req, res) {
       if (apiRes.ok && !data.error) {
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (rawText) {
-          return res.status(200).json(JSON.parse(rawText));
+          const parsed = JSON.parse(rawText);
+
+          // 자체 서비스/리서치 관련 태그가 섞여 나오면 자동 제거
+          if (Array.isArray(parsed.tags)) {
+            parsed.tags = parsed.tags.filter(
+              (t) =>
+                typeof t === "string" &&
+                !/(유진|vip|리서치)/i.test(t)
+            );
+          }
+
+          return res.status(200).json(parsed);
         }
         lastError = `응답 데이터 없음 (${data?.candidates?.[0]?.finishReason || "unknown"})`;
       } else {
