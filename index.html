@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>유진투자증권 여의도WM센터 VIP - 종목 한 장 분석</title>
+  <title>유진VIP종목</title>
+  <!-- 스마트폰 홈 화면 아이콘 설정 -->
+  <meta name="theme-color" content="#990000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="유진VIP종목" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23990000'/%3E%3Cstop offset='100%25' stop-color='%235c0000'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='40' fill='url(%23g)'/%3E%3Ctext x='96' y='88' text-anchor='middle' font-family='sans-serif' font-size='54' font-weight='900' fill='white'%3EVIP%3C/text%3E%3Ctext x='96' y='132' text-anchor='middle' font-family='sans-serif' font-size='28' font-weight='700' fill='%23fecaca'%3E%EC%A2%85%EB%AA%A9%EB%B6%84%EC%84%9D%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23990000'/%3E%3Ctext x='90' y='84' text-anchor='middle' font-family='sans-serif' font-size='50' font-weight='900' fill='white'%3EVIP%3C/text%3E%3Ctext x='90' y='126' text-anchor='middle' font-family='sans-serif' font-size='26' font-weight='700' fill='%23fecaca'%3E%EC%A2%85%EB%AA%A9%EB%B6%84%EC%84%9D%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
@@ -443,7 +450,6 @@
         svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="#374151">${r.year}</text>`;
       });
 
-      // ROE 확정 구간 실선 / 추정 구간(26~28년) 점선 분리
       for (let i = 0; i < rows.length - 1; i++) {
         const x1 = padL + slotW * i + slotW / 2;
         const y1 = getY(rows[i].roe || 0);
