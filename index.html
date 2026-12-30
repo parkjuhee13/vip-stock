@@ -57,28 +57,28 @@
 </head>
 <body class="max-w-md mx-auto p-3 pb-10">
 
-  <!-- 상단 헤더 -->
-  <div class="eugene-gradient rounded-3xl p-5 pt-4 text-white shadow-lg mb-4 relative">
-    <!-- 우측 상단 회색 버튼 2개 -->
-    <div class="flex justify-end gap-1.5 mb-2.5">
-      <button
-        onclick="copyShareLink()"
-        class="bg-gray-200/90 hover:bg-white active:scale-95 transition text-gray-800 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm"
-      >
-        링크복사
-      </button>
-      <button
-        onclick="saveToHomeScreen()"
-        class="bg-gray-200/90 hover:bg-white active:scale-95 transition text-gray-800 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm"
-      >
-        바탕화면저장
-      </button>
-    </div>
-
-    <div class="inline-block bg-black/25 text-xs font-semibold px-3 py-1 rounded-full mb-2.5">
+  <!-- 상단 헤더 (슬림하게 정리) -->
+  <div class="eugene-gradient rounded-3xl px-5 py-4 text-white shadow-lg mb-2.5">
+    <div class="inline-block bg-black/25 text-[11px] font-semibold px-2.5 py-1 rounded-full mb-2">
       유진투자증권 여의도WM센터 VIP
     </div>
     <h1 class="text-2xl font-extrabold tracking-tight">종목 한 장 분석</h1>
+  </div>
+
+  <!-- 헤더 바로 아래 나란히 배치된 회색 버튼 2개 -->
+  <div class="flex gap-2 mb-3">
+    <button
+      onclick="copyShareLink()"
+      class="flex-1 bg-gray-200 hover:bg-gray-300 active:scale-[0.99] transition text-gray-800 text-xs font-bold py-2 rounded-xl"
+    >
+      링크복사
+    </button>
+    <button
+      onclick="saveToHomeScreen()"
+      class="flex-1 bg-gray-200 hover:bg-gray-300 active:scale-[0.99] transition text-gray-800 text-xs font-bold py-2 rounded-xl"
+    >
+      바탕화면저장
+    </button>
   </div>
 
   <!-- 검색 영역 -->
