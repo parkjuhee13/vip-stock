@@ -81,7 +81,7 @@ export default async function handler(req, res) {
 
   try {
     const apiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey.trim()}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -107,14 +107,22 @@ export default async function handler(req, res) {
     );
 
     const data = await apiRes.json();
+
+    // 실제 Gemini API 에러가 있을 경우 화면에 그대로 표시
+    if (!apiRes.ok || data.error) {
+      const errMsg = data?.error?.message || `HTTP ${apiRes.status} 오류`;
+      return res.status(apiRes.status || 500).json({ error: `Gemini API 오류: ${errMsg}` });
+    }
+
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!rawText) {
-      return res.status(502).json({ error: "종목 데이터를 생성하지 못했습니다." });
+      const finishReason = data?.candidates?.[0]?.finishReason || "응답 없음";
+      return res.status(502).json({ error: `종목 데이터를 생성하지 못했습니다. (사유: ${finishReason})` });
     }
 
     const parsed = JSON.parse(rawText);
     return res.status(200).json(parsed);
   } catch (err) {
-    return res.status(500).json({ error: "서버 요청 중 오류가 발생했습니다." });
+    return res.status(500).json({ error: `서버 오류: ${err.message}` });
   }
 }
