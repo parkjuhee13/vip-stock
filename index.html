@@ -372,11 +372,17 @@
 
       const rows = (data.rows || []).sort((a, b) => Number(a.year) - Number(b.year));
 
+      // 현재 주가(26년 전일 종가) 추출 - 27~28년 선행 PER 계산용
+      const row26 = rows.find(r => String(r.year).slice(-2) === "26");
+      const currentPriceVal = row26?.price || null;
+
       const summaryBody = document.getElementById("summaryTableBody");
       summaryBody.innerHTML = rows.map(r => {
         const yLabel = r.isEstimate ? `${r.year}(E)` : r.year;
         const chgColor = (r.chg || "").includes("▲") ? "text-red-600" : (r.chg || "").includes("▼") ? "text-blue-600" : "text-gray-500";
-        const per = r.eps > 0 && r.price > 0 ? (r.price / r.eps).toFixed(1) : "-";
+        // 27~28년은 현재 주가 기준 선행(Forward) PER 표시
+        const basePrice = r.price > 0 ? r.price : (Number(r.year) >= 27 ? currentPriceVal : null);
+        const per = r.eps > 0 && basePrice > 0 ? (basePrice / r.eps).toFixed(1) : "-";
         return `
           <tr>
             <td class="py-2.5 font-bold text-gray-900">${yLabel}</td>
