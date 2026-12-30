@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>유진투자증권 여의도WM센터 VIP고객 전용 - 종목 한 장 분석</title>
+  <title>유진투자증권 여의도WM센터 VIP - 종목 한 장 분석</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
@@ -219,4 +219,337 @@
     }
 
     function renderReport(data) {
-      document.getElement
+      document.getElementById("stockName").textContent = data.name || "";
+      document.getElementById("stockCode").textContent = data.code ? `(${data.code})` : "";
+
+      let priceText = data.currentPrice || "";
+      if (priceText && !priceText.includes("전일")) {
+        priceText = `전일 종가 ${priceText.replace("참고가 ", "")}`;
+      }
+      document.getElementById("currentPriceBadge").textContent = priceText;
+
+      document.getElementById("summaryText").textContent = data.summary || "";
+      document.getElementById("segmentsNote").textContent = data.segmentsNote || "";
+      document.getElementById("priceEpsNote").textContent = data.priceEpsNote || "주가는 Yahoo Finance 실제 시세 기준이며, 27~28년 미래 주가는 표시하지 않습니다.";
+      document.getElementById("quarterlyTitle").textContent = data.quarterlyTitle || "분기별 실적 및 동향";
+      document.getElementById("quarterlySummary").textContent = data.quarterlySummary || "";
+      document.getElementById("footnoteText").textContent = data.footnote || "본 자료는 전일 종가 및 시장 컨센서스를 바탕으로 작성된 투자 참고용 자료입니다.";
+
+      const tagsRow = document.getElementById("tagsRow");
+      tagsRow.innerHTML = (data.tags || [])
+        .map(t => `<span class="bg-red-50 text-red-800 border border-red-100 text-xs font-semibold px-2.5 py-1 rounded-full">${t}</span>`)
+        .join("");
+
+      const segBody = document.getElementById("segmentsBody");
+      segBody.innerHTML = (data.segments || [])
+        .map(s => `
+          <tr>
+            <td class="py-2 px-1 font-bold text-gray-800">${s.dept}</td>
+            <td class="py-2 px-1 text-gray-600">${s.desc}</td>
+            <td class="py-2 px-1 text-right font-bold text-[#990000] whitespace-nowrap">${s.sales}</td>
+          </tr>
+        `).join("");
+
+      const bulletsList = document.getElementById("bulletsList");
+      bulletsList.innerHTML = (data.bullets || [])
+        .map(b => `<li>${b}</li>`).join("");
+
+      const rows = (data.rows || []).sort((a, b) => Number(a.year) - Number(b.year));
+
+      const summaryBody = document.getElementById("summaryTableBody");
+      summaryBody.innerHTML = rows.map(r => {
+        const yLabel = r.isEstimate ? `${r.year}(E)` : r.year;
+        const chgColor = (r.chg || "").includes("▲") ? "text-red-600" : (r.chg || "").includes("▼") ? "text-blue-600" : "text-gray-500";
+        const per = r.eps > 0 && r.price > 0 ? (r.price / r.eps).toFixed(1) : "-";
+        return `
+          <tr>
+            <td class="py-2.5 font-bold text-gray-900">${yLabel}</td>
+            <td class="py-2.5 font-medium text-gray-800">${r.epsDisplay || r.eps}</td>
+            <td class="py-2.5 font-semibold ${chgColor}">${r.chg || "-"}</td>
+            <td class="py-2.5 text-gray-700">${r.opm !== undefined ? r.opm.toFixed(1) + "%" : "-"}</td>
+            <td class="py-2.5 text-blue-600 font-semibold">${r.roe !== undefined ? r.roe.toFixed(1) + "%" : "-"}</td>
+            <td class="py-2.5 text-gray-700">${per}</td>
+          </tr>
+        `;
+      }).join("");
+
+      renderPriceEpsChart(rows);
+      renderOpmRoeChart(rows);
+      renderDebtChart(rows);
+    }
+
+    function renderPriceEpsChart(rows) {
+      const container = document.getElementById("priceEpsChart");
+      if (!rows.length) { container.innerHTML = ""; return; }
+
+      const W = 360, H = 240;
+      const padL = 44, padR = 44, padT = 34, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const xStep = rows.length > 1 ? plotW / (rows.length - 1) : 0;
+      const getX = (i) => padL + i * xStep;
+
+      const validPrices = rows.map(r => r.price).filter(p => p !== null && p !== undefined && p > 0);
+      const minP = validPrices.length ? Math.min(...validPrices) * 0.85 : 0;
+      const maxP = validPrices.length ? Math.max(...validPrices) * 1.15 : 100;
+      const getYP = (v) => padT + plotH - ((v - minP) / (maxP - minP || 1)) * plotH;
+
+      const epsList = rows.map(r => r.eps || 0);
+      const minE = Math.min(0, ...epsList) * 1.1;
+      const maxE = Math.max(...epsList) * 1.2 || 10;
+      const getYE = (v) => padT + plotH - ((v - minE) / (maxE - minE || 1)) * plotH;
+
+      const perList = rows.map(r => (r.eps > 0 && r.price > 0 ? r.price / r.eps : null));
+      const validPers = perList.filter(v => v !== null);
+      const minPer = validPers.length ? Math.min(...validPers) * 0.8 : 0;
+      const maxPer = validPers.length ? Math.max(...validPers) * 1.2 : 30;
+      const getYPer = (v) => padT + plotH - ((v - minPer) / (maxPer - minPer || 1)) * plotH;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto overflow-visible">`;
+
+      [0, 0.5, 1].forEach(t => {
+        const y = padT + t * plotH;
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e5e7eb" stroke-dasharray="3,3" stroke-width="1"/>`;
+      });
+
+      svg += `<text x="${padL - 5}" y="${padT + 4}" text-anchor="end" font-size="9" fill="#6b7280">${formatShortNum(maxP)}</text>`;
+      svg += `<text x="${padL - 5}" y="${padT + plotH}" text-anchor="end" font-size="9" fill="#6b7280">${formatShortNum(minP)}</text>`;
+      svg += `<text x="${W - padR + 5}" y="${padT + 4}" text-anchor="start" font-size="9" fill="#d32f2f">${formatShortNum(maxE)}</text>`;
+      svg += `<text x="${W - padR + 5}" y="${padT + plotH}" text-anchor="start" font-size="9" fill="#6b7280">${formatShortNum(minE)}</text>`;
+
+      let pricePath = "";
+      rows.forEach((r, i) => {
+        if (r.price !== null && r.price !== undefined && r.price > 0) {
+          pricePath += `${pricePath === "" ? "M" : "L"} ${getX(i)} ${getYP(r.price)} `;
+        }
+      });
+      if (pricePath) {
+        svg += `<path d="${pricePath}" fill="none" stroke="#111827" stroke-width="2" />`;
+      }
+
+      for (let i = 0; i < rows.length - 1; i++) {
+        const x1 = getX(i), y1 = getYE(rows[i].eps || 0);
+        const x2 = getX(i + 1), y2 = getYE(rows[i + 1].eps || 0);
+        const isEstSeg = rows[i + 1].isEstimate;
+        svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isEstSeg ? '#f59e0b' : '#d32f2f'}" stroke-width="2" ${isEstSeg ? 'stroke-dasharray="4,3"' : ''} />`;
+      }
+
+      let perPath = "";
+      rows.forEach((r, i) => {
+        if (perList[i] !== null) {
+          perPath += `${perPath === "" ? "M" : "L"} ${getX(i)} ${getYPer(perList[i])} `;
+        }
+      });
+      if (perPath) {
+        svg += `<path d="${perPath}" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="3,2" />`;
+      }
+
+      rows.forEach((r, i) => {
+        const x = getX(i);
+        const ye = getYE(r.eps || 0);
+
+        if (r.price !== null && r.price !== undefined && r.price > 0) {
+          const yp = getYP(r.price);
+          svg += `<circle cx="${x}" cy="${yp}" r="3.5" fill="#111827" />`;
+        }
+        if (r.isEstimate) {
+          svg += `<rect x="${x - 3.5}" y="${ye - 3.5}" width="7" height="7" fill="#f59e0b" transform="rotate(45 ${x} ${ye})" />`;
+        } else {
+          svg += `<rect x="${x - 3.5}" y="${ye - 3.5}" width="7" height="7" fill="#d32f2f" />`;
+        }
+        svg += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="#374151">${r.year}</text>`;
+      });
+
+      rows.forEach((r, i) => {
+        const x = getX(i);
+        const labels = [];
+
+        labels.push({
+          y: getYE(r.eps || 0) - 9,
+          text: formatShortNum(r.eps),
+          fill: r.isEstimate ? "#d97706" : "#b91c1c",
+          weight: "700",
+          size: 8.5,
+        });
+
+        if (r.price !== null && r.price !== undefined && r.price > 0) {
+          labels.push({
+            y: getYP(r.price) + 13,
+            text: formatShortNum(r.price),
+            fill: "#1f2937",
+            weight: "700",
+            size: 8.5,
+          });
+        }
+
+        if (perList[i] !== null) {
+          labels.push({
+            y: getYPer(perList[i]) - 6,
+            text: perList[i].toFixed(1),
+            fill: "#2563eb",
+            weight: "700",
+            size: 8,
+          });
+        }
+
+        labels.sort((a, b) => a.y - b.y);
+        for (let k = 1; k < labels.length; k++) {
+          if (labels[k].y - labels[k - 1].y < 12) {
+            labels[k].y = labels[k - 1].y + 12;
+          }
+        }
+
+        labels.forEach((lb) => {
+          const clampedY = Math.max(12, Math.min(H - 22, lb.y));
+          svg += `<text x="${x}" y="${clampedY}" text-anchor="middle" font-size="${lb.size}" font-weight="${lb.weight}" fill="${lb.fill}" class="chart-label">${lb.text}</text>`;
+        });
+      });
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    function renderOpmRoeChart(rows) {
+      const container = document.getElementById("opmRoeChart");
+      if (!rows.length) { container.innerHTML = ""; return; }
+
+      const W = 360, H = 205;
+      const padL = 20, padR = 20, padT = 30, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const slotW = plotW / rows.length;
+      const barW = Math.min(28, slotW * 0.48);
+
+      const vals = rows.flatMap(r => [r.opm || 0, r.roe || 0]);
+      const minV = Math.min(0, ...vals) - 2;
+      const maxV = Math.max(5, ...vals) * 1.3;
+      const getY = (v) => padT + plotH - ((v - minV) / (maxV - minV || 1)) * plotH;
+      const zeroY = getY(0);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto overflow-visible">`;
+      svg += `<line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="#d1d5db" stroke-width="1"/>`;
+
+      rows.forEach((r, i) => {
+        const cx = padL + slotW * i + slotW / 2;
+        const v = r.opm || 0;
+        const y = getY(v);
+        const h = Math.max(2, Math.abs(zeroY - y));
+        const rectY = v >= 0 ? y : zeroY;
+        const fill = r.isEstimate ? "#fca5a5" : "#990000";
+
+        svg += `<rect x="${cx - barW / 2}" y="${rectY}" width="${barW}" height="${h}" rx="4" fill="${fill}" />`;
+        svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="#374151">${r.year}</text>`;
+      });
+
+      const roePath = rows.map((r, i) => {
+        const cx = padL + slotW * i + slotW / 2;
+        return `${i === 0 ? "M" : "L"} ${cx} ${getY(r.roe || 0)}`;
+      }).join(" ");
+      svg += `<path d="${roePath}" fill="none" stroke="#2563eb" stroke-width="2" />`;
+
+      rows.forEach((r, i) => {
+        const cx = padL + slotW * i + slotW / 2;
+        const opmV = r.opm || 0;
+        const roeV = r.roe || 0;
+        const opmY = getY(opmV);
+        const roeY = getY(roeV);
+
+        svg += `<circle cx="${cx}" cy="${roeY}" r="3.5" fill="#2563eb" />`;
+
+        const opmLabelY = opmV >= 0 ? opmY - 6 : opmY + 12;
+        let roeLabelY = roeY - 7;
+        if (Math.abs(roeLabelY - opmLabelY) < 13) {
+          if (roeV >= opmV) {
+            roeLabelY = opmLabelY - 13;
+          } else {
+            roeLabelY = roeY + 14;
+          }
+        }
+
+        svg += `<text x="${cx}" y="${opmLabelY}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#7f1d1d" class="chart-label">${opmV.toFixed(1)}%</text>`;
+        svg += `<text x="${cx}" y="${roeLabelY}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2563eb" class="chart-label">${roeV.toFixed(1)}%</text>`;
+      });
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    function renderDebtChart(rows) {
+      const container = document.getElementById("debtChart");
+      if (!rows.length) { container.innerHTML = ""; return; }
+
+      const W = 360, H = 140;
+      const padL = 20, padR = 20, padT = 24, padB = 24;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const slotW = plotW / rows.length;
+      const barW = Math.min(26, slotW * 0.45);
+
+      const debts = rows.map(r => r.debt || 0);
+      const maxD = Math.max(10, ...debts) * 1.25;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto overflow-visible">`;
+      rows.forEach((r, i) => {
+        const cx = padL + slotW * i + slotW / 2;
+        const v = r.debt || 0;
+        const h = (v / maxD) * plotH;
+        const y = padT + plotH - h;
+        const fill = r.isEstimate ? "#9ca3af" : "#4b5563";
+
+        svg += `<rect x="${cx - barW / 2}" y="${y}" width="${barW}" height="${h}" rx="4" fill="${fill}" />`;
+        svg += `<text x="${cx}" y="${y - 5}" text-anchor="middle" font-size="9" font-weight="700" fill="#374151" class="chart-label">${v.toFixed(1)}%</text>`;
+        svg += `<text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#374151">${r.year}</text>`;
+      });
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    function quickSearch(name) {
+      document.getElementById("searchInput").value = name;
+      handleSearch();
+    }
+
+    async function handleSearch() {
+      const query = document.getElementById("searchInput").value.trim();
+      if (!query) return;
+
+      const loadingBox = document.getElementById("loadingBox");
+      const errorBox = document.getElementById("errorBox");
+      const searchBtn = document.getElementById("searchBtn");
+
+      loadingBox.classList.remove("hidden");
+      errorBox.classList.add("hidden");
+      searchBtn.disabled = true;
+      searchBtn.textContent = "분석 중...";
+
+      try {
+        const res = await fetch("/api/stock", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query })
+        });
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          throw new Error(data.error || "분석 데이터를 불러오지 못했습니다.");
+        }
+        renderReport(data);
+      } catch (err) {
+        errorBox.textContent = `오류: ${err.message}`;
+        errorBox.classList.remove("hidden");
+      } finally {
+        loadingBox.classList.add("hidden");
+        searchBtn.disabled = false;
+        searchBtn.textContent = "종목 검색";
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleSearch();
+    });
+
+    renderReport(defaultData);
+  </script>
+</body>
+</html>
