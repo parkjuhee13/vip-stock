@@ -2,685 +2,163 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>종목 한 장 분석 | 유진투자증권 여의도WM센터 VIP</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>유진투자증권 여의도WM센터 VIP - 종목 한 장 분석</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
-    :root {
-      --red-dark: #7f0000;
-      --red-main: #a80000;
-      --red-bright: #c8102e;
-      --bg: #f4f5f7;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --blue: #2563eb;
-      --up: #dc2626;
-      --down: #2563eb;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0;
-      padding: 12px;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: #f4f5f7;
+      color: #1f2937;
     }
-    .wrap { max-width: 480px; margin: 0 auto; }
-    .hero {
-      background: linear-gradient(135deg, var(--red-dark) 0%, var(--red-main) 55%, var(--red-bright) 100%);
-      color: #fff;
-      border-radius: 18px;
-      padding: 18px 18px 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 6px 18px rgba(127, 0, 0, 0.22);
-    }
-    .hero-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.16);
-      padding: 3px 9px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-      letter-spacing: 0.2px;
-    }
-    .hero h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
-    .search-area { margin-bottom: 12px; }
-    .search-input {
-      width: 100%;
-      padding: 13px 14px;
-      font-size: 15px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      background: #fff;
-      color: var(--text);
-      outline: none;
-      margin-bottom: 8px;
-    }
-    .search-input:focus { border-color: var(--red-main); }
-    .search-btn {
-      width: 100%;
-      padding: 13px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-      background: var(--red-main);
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-    }
-    .search-btn:active { background: var(--red-dark); }
-    .search-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-    .presets {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-      flex-wrap: wrap;
-    }
-    .preset-btn {
-      flex: 1;
-      min-width: 120px;
-      padding: 9px 10px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      background: #fff;
-      border: 1px solid #d1d5db;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .preset-btn.active {
-      border-color: var(--red-main);
-      color: var(--red-main);
-      background: #fff5f5;
-    }
-    .status-bar {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      background: #eef6ff;
-      color: #1e3a8a;
-      border: 1px solid #bfdbfe;
-      display: none;
-    }
-    .status-bar.error {
-      background: #fef2f2;
-      color: #991b1b;
-      border-color: #fecaca;
+    .eugene-gradient {
+      background: linear-gradient(135deg, #990000 0%, #c8102e 60%, #7f0000 100%);
     }
     .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 12px;
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      padding: 20px;
+      margin-bottom: 16px;
     }
-    .card-title {
+    .section-title {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin: 0 0 10px;
-      font-size: 15px;
+      font-size: 18px;
       font-weight: 800;
-      color: var(--text);
-      border-left: 3.5px solid var(--red-main);
-      padding-left: 8px;
+      color: #111827;
+      margin-bottom: 14px;
     }
-    .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
-    .tag {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--red-main);
-      background: #fff1f2;
-      border: 1px solid #fecdd3;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-    .stock-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .stock-name { font-size: 20px; font-weight: 800; line-height: 1.2; }
-    .stock-code { font-size: 12px; color: var(--muted); font-weight: 600; margin-left: 4px; }
-    .price-badge {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--red-main);
-      background: #fff5f5;
-      border: 1px solid #fecaca;
-      padding: 4px 9px;
-      border-radius: 8px;
-      white-space: nowrap;
-    }
-    .summary-text {
-      font-size: 13.5px;
-      color: #374151;
-      margin: 0 0 12px;
-      line-height: 1.5;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .seg-table { table-layout: fixed; margin-bottom: 10px; }
-    .seg-table th, .seg-table td {
-      padding: 7px 6px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-      word-break: keep-all;
-    }
-    .seg-table th {
-      background: #f9fafb;
-      color: #4b5563;
-      font-weight: 700;
-      text-align: left;
-    }
-    .seg-table th:last-child, .seg-table td:last-child { text-align: right; }
-    .bullets { margin: 8px 0 0; padding-left: 16px; font-size: 13px; color: #374151; }
-    .bullets li { margin-bottom: 5px; }
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 11px;
-      color: #4b5563;
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-    .sq { width: 8px; height: 8px; display: inline-block; }
-    .line-icon { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
-    .chart-box { width: 100%; overflow: hidden; }
-    .chart-box svg { width: 100%; height: auto; display: block; }
-    .chart-note { font-size: 11px; color: var(--muted); margin-top: 6px; }
-    .summary-box {
-      background: #f9fafb;
-      border-left: 3px solid var(--red-main);
-      border-radius: 8px;
-      padding: 12px;
-      font-size: 13.5px;
-      color: #1f2937;
-      line-height: 1.55;
-    }
-    .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .year-table { min-width: 100%; }
-    .year-table th, .year-table td {
-      padding: 8px 5px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-      white-space: nowrap;
-      font-size: 12px;
-    }
-    .year-table th:first-child, .year-table td:first-child { text-align: center; font-weight: 700; }
-    .year-table th { background: #f9fafb; color: #374151; font-weight: 700; }
-    .up { color: var(--up); font-weight: 700; }
-    .down { color: var(--down); font-weight: 700; }
-    .flat { color: var(--muted); }
-    .footnote { font-size: 11px; color: var(--muted); margin-top: 10px; line-height: 1.4; }
-    .footer {
-      text-align: center;
-      font-size: 11px;
-      color: var(--muted);
-      padding: 8px 0 18px;
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background-color: #990000;
+      margin-right: 10px;
+      border-radius: 2px;
     }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <div class="hero">
-      <div class="hero-badge">유진투자증권 여의도WM센터 VIP</div>
-      <h1>종목 한 장 분석</h1>
-    </div>
+<body class="max-w-md mx-auto p-3 pb-10">
 
-    <div class="search-area">
+  <!-- 헤더 -->
+  <div class="eugene-gradient rounded-3xl p-6 text-white shadow-lg mb-4">
+    <div class="inline-block bg-black/25 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+      유진투자증권 여의도WM센터 VIP
+    </div>
+    <h1 class="text-2xl font-extrabold tracking-tight">종목 한 장 분석</h1>
+  </div>
+
+  <!-- 검색창 -->
+  <div class="mb-4">
+    <div class="flex flex-col gap-2.5">
       <input
-        id="stockInput"
-        class="search-input"
+        id="searchInput"
         type="text"
-        placeholder="종목명 또는 티커 입력 (예: 알테오젠, 애플, AAPL)"
-        enterkeyhint="search"
+        placeholder="종목명 또는 티커 (예: 삼성전자, NVDA, 일라이릴리)"
+        class="w-full px-4 py-3.5 rounded-2xl border border-gray-300 bg-white text-base font-medium focus:outline-none focus:ring-2 focus:ring-red-700"
       />
-      <button id="searchBtn" class="search-btn" type="button">종목 검색</button>
-      <div class="presets">
-        <button class="preset-btn active" type="button" data-preset="samsung">삼성전자 (005930)</button>
-        <button class="preset-btn" type="button" data-preset="nvidia">엔비디아 (NVDA)</button>
-      </div>
-      <div id="statusBar" class="status-bar"></div>
+      <button
+        id="searchBtn"
+        onclick="handleSearch()"
+        class="w-full bg-[#990000] hover:bg-[#7f0000] active:scale-[0.99] transition text-white font-bold text-base py-3.5 rounded-2xl shadow-md"
+      >
+        종목 검색
+      </button>
     </div>
 
-    <div id="content"></div>
-
-    <div class="footer">
-      본 자료는 참고용 정보 제공을 목적으로 하며 투자 판단의 최종 책임은 투자자 본인에게 있습니다.
+    <div class="flex gap-2 mt-2.5">
+      <button onclick="quickSearch('삼성전자')" class="flex-1 bg-white border border-gray-200 text-gray-800 font-semibold text-sm py-2.5 rounded-full shadow-sm active:bg-gray-50">
+        삼성전자 (005930)
+      </button>
+      <button onclick="quickSearch('엔비디아')" class="flex-1 bg-white border border-gray-200 text-gray-800 font-semibold text-sm py-2.5 rounded-full shadow-sm active:bg-gray-50">
+        엔비디아 (NVDA)
+      </button>
     </div>
   </div>
 
-  <script>
-    const PRESETS = {
-      samsung: {
-        name: "삼성전자",
-        code: "005930",
-        currency: "KRW",
-        currentPrice: "55,000원",
-        tags: ["반도체", "HBM·AI", "코스피 대장주"],
-        summary: "글로벌 메모리 반도체 1위 기업으로, 스마트폰·가전(DX)과 반도체(DS)의 수직 계열화를 기반으로 AI 메모리(HBM3E/HBM4) 및 파운드리 경쟁력 회복을 추진하고 있습니다.",
-        segmentsNote: "주요 사업부문별 매출 비중(참고 추정)",
-        segments: [
-          { dept: "DS(반도체)", desc: "DRAM·NAND·HBM·파운드리", sales: "약 37%" },
-          { dept: "DX(세트)", desc: "모바일(MX)·TV·생활가전", sales: "약 53%" },
-          { dept: "SDC·하만", desc: "디스플레이·전장 오디오", sales: "약 10%" }
-        ],
-        bullets: [
-          "메모리 업황 개선 및 고부가 HBM 공급 확대 여부가 핵심 주가 변수입니다.",
-          "파운드리 가동률 회복과 선단 공정 수율 안정화가 중장기 밸류에이션 리레이팅 요인입니다.",
-          "낮은 부채비율과 풍부한 순현금을 바탕으로 배당 및 자사주 정책 등 주주환원 여력이 우수합니다."
-        ],
-        priceEpsNote: "연말/최근 참고 종가 및 EPS 기준(회색 음영 구간은 추정치).",
-        quarterlyTitle: "최근 실적 및 재무 건전성 요약",
-        quarterlySummary: "최근 분기 기준 메모리 가격 반등과 고부가 제품 믹스 개선으로 영업이익 체력이 회복 국면에 진입했으나, 파운드리 투자 부담과 HBM 고객사 인증 속도는 지속적인 점검이 필요합니다. 부채비율은 약 26~28% 수준의 매우 안정적인 재무 구조를 유지하고 있습니다.",
-        rows: [
-          { year: "23", eps: 2131, epsDisplay: "2,131", price: 78500, isEstimate: false, chg: "-", opm: 2.5, roe: 4.1, debt: 25.4 },
-          { year: "24", eps: 4950, epsDisplay: "4,950", price: 53200, isEstimate: false, chg: "▲132.3%", opm: 10.9, roe: 9.0, debt: 27.9 },
-          { year: "25", eps: 5200, epsDisplay: "5,200", price: 55000, isEstimate: true, chg: "▲5.1%", opm: 11.4, roe: 8.8, debt: 26.5 },
-          { year: "26", eps: 6150, epsDisplay: "6,150", price: 62000, isEstimate: true, chg: "▲18.3%", opm: 13.0, roe: 9.7, debt: 25.2 },
-          { year: "27", eps: 6900, epsDisplay: "6,900", price: 68000, isEstimate: true, chg: "▲12.2%", opm: 14.1, roe: 10.3, debt: 24.0 },
-          { year: "28", eps: 7450, epsDisplay: "7,450", price: 74000, isEstimate: true, chg: "▲8.0%", opm: 14.8, roe: 10.8, debt: 23.1 }
-        ],
-        footnote: "* 내장 기본 데이터는 참고용 예시이며, 상단 검색창으로 최신 종목 분석을 조회할 수 있습니다."
-      },
-      nvidia: {
-        name: "엔비디아",
-        code: "NVDA",
-        currency: "USD",
-        currentPrice: "$135",
-        tags: ["AI 반도체", "GPU 독점", "데이터센터"],
-        summary: "글로벌 AI 가속기(GPU) 및 CUDA 소프트웨어 생태계를 주도하는 선도 기업으로, 차세대 블랙웰(Blackwell) 아키텍처 전환을 통해 데이터센터 매출 성장을 이어가고 있습니다.",
-        segmentsNote: "주요 사업부문별 매출 비중(참고 추정)",
-        segments: [
-          { dept: "데이터센터", desc: "AI GPU·네트워킹", sales: "약 88%" },
-          { dept: "게이밍", desc: "RTX 그래픽카드", sales: "약 9%" },
-          { dept: "기타", desc: "전장·시각화", sales: "약 3%" }
-        ],
-        bullets: [
-          "클라우드 빅테크의 AI 인프라 CapEx 투자가 데이터센터 실적을 견인하고 있습니다.",
-          "높은 영업이익률과 ROE를 기록 중이나, 밸류에이션 멀티플 부담과 자체 칩(ASIC) 경쟁은 유의 요인입니다.",
-          "CUDA 기반 소프트웨어 락인(Lock-in) 효과로 경쟁사 대비 강력한 진입장벽을 보유합니다."
-        ],
-        priceEpsNote: "연말/최근 참고 종가 및 희석 EPS 기준(회색 음영 구간은 추정치).",
-        quarterlyTitle: "최근 실적 및 재무 건전성 요약",
-        quarterlySummary: "데이터센터 부문 중심의 폭발적 성장과 압도적 매출총이익률을 바탕으로 높은 수익성과 잉여현금흐름을 창출하고 있습니다. 부채비율 역시 매우 낮은 수준으로 재무 건전성이 최상위권입니다.",
-        rows: [
-          { year: "23", eps: 1.19, epsDisplay: "$1.19", price: 49.5, isEstimate: false, chg: "-", opm: 54.1, roe: 91.5, debt: 22.8 },
-          { year: "24", eps: 2.94, epsDisplay: "$2.94", price: 134.3, isEstimate: false, chg: "▲147.1%", opm: 62.3, roe: 112.0, debt: 16.5 },
-          { year: "25", eps: 4.15, epsDisplay: "$4.15", price: 135.0, isEstimate: true, chg: "▲41.2%", opm: 61.5, roe: 98.0, debt: 14.2 },
-          { year: "26", eps: 5.10, epsDisplay: "$5.10", price: 155.0, isEstimate: true, chg: "▲22.9%", opm: 60.0, roe: 85.0, debt: 12.8 },
-          { year: "27", eps: 5.95, epsDisplay: "$5.95", price: 175.0, isEstimate: true, chg: "▲16.7%", opm: 58.8, roe: 76.0, debt: 11.5 },
-          { year: "28", eps: 6.70, epsDisplay: "$6.70", price: 192.0, isEstimate: true, chg: "▲12.6%", opm: 57.5, roe: 70.0, debt: 10.5 }
-        ],
-        footnote: "* 내장 기본 데이터는 참고용 예시이며, 상단 검색창으로 최신 종목 분석을 조회할 수 있습니다."
-      }
-    };
+  <!-- 로딩 / 에러 메시지 -->
+  <div id="loadingBox" class="hidden card text-center py-8">
+    <div class="inline-block w-7 h-7 border-4 border-red-800 border-t-transparent rounded-full animate-spin mb-2"></div>
+    <p class="text-sm font-semibold text-gray-700">최신 실적 및 컨센서스를 분석하고 있습니다...</p>
+  </div>
 
-    const stockInput = document.getElementById("stockInput");
-    const searchBtn = document.getElementById("searchBtn");
-    const statusBar = document.getElementById("statusBar");
-    const contentEl = document.getElementById("content");
-    const presetBtns = document.querySelectorAll(".preset-btn");
+  <div id="errorBox" class="hidden bg-red-50 border border-red-200 text-red-800 text-sm rounded-2xl p-4 mb-4"></div>
 
-    function showStatus(msg, isError = false) {
-      statusBar.textContent = msg;
-      statusBar.className = isError ? "status-bar error" : "status-bar";
-      statusBar.style.display = msg ? "block" : "none";
-    }
+  <!-- 리포트 영역 -->
+  <div id="reportArea">
+    <!-- 1. 기업분석 개요 -->
+    <div class="card">
+      <div class="section-title">기업분석 개요</div>
+      <div id="tagsRow" class="flex flex-wrap gap-1.5 mb-3"></div>
+      <div class="flex items-start justify-between gap-2 mb-2">
+        <div>
+          <span id="stockName" class="text-2xl font-extrabold text-gray-900"></span>
+          <span id="stockCode" class="text-sm font-semibold text-gray-500 ml-1"></span>
+        </div>
+        <div id="currentPriceBadge" class="bg-red-50 text-red-800 font-bold text-xs px-3 py-1.5 rounded-full whitespace-nowrap"></div>
+      </div>
+      <p id="summaryText" class="text-sm leading-relaxed text-gray-700 mb-4"></p>
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function chgClass(chg) {
-      const s = String(chg || "");
-      if (s.includes("▲") || s.startsWith("+")) return "up";
-      if (s.includes("▼") || s.startsWith("-")) return s === "-" ? "flat" : "down";
-      return "flat";
-    }
-
-    function buildPriceEpsChart(rows) {
-      if (!rows || !rows.length) {
-        return '<div class="chart-note">표시할 주가/EPS 추이 데이터가 없습니다.</div>';
-      }
-      const w = 420, h = 210;
-      const padL = 44, padR = 40, padT = 18, padB = 30;
-      const cw = w - padL - padR, ch = h - padT - padB;
-      const n = rows.length;
-      const step = n > 1 ? cw / (n - 1) : cw;
-
-      const prices = rows.map(r => Number(r.price) || 0);
-      const epsVals = rows.map(r => Number(r.eps) || 0);
-      const pers = rows.map(r => (Number(r.eps) > 0 && Number(r.price) > 0) ? Number(r.price) / Number(r.eps) : null);
-      const validPers = pers.filter(v => v !== null && isFinite(v));
-
-      const pMax = Math.max(...prices, 1) * 1.15;
-      const pMin = Math.max(0, Math.min(...prices) * 0.8);
-      const eMax = Math.max(...epsVals, 1) * 1.2;
-      const eMin = Math.min(0, Math.min(...epsVals) * 1.1);
-      const perMax = validPers.length ? Math.max(...validPers) * 1.2 : 30;
-      const perMin = validPers.length ? Math.max(0, Math.min(...validPers) * 0.7) : 0;
-
-      const xAt = i => n > 1 ? padL + i * step : padL + cw / 2;
-      const yPrice = v => padT + ch - ((v - pMin) / (pMax - pMin || 1)) * ch;
-      const yEps = v => padT + ch - ((v - eMin) / (eMax - eMin || 1)) * ch;
-      const yPer = v => padT + ch - ((v - perMin) / (perMax - perMin || 1)) * ch;
-
-      let estX = null;
-      rows.forEach((r, i) => {
-        if (r.isEstimate && estX === null) estX = i === 0 ? padL : (xAt(i - 1) + xAt(i)) / 2;
-      });
-      const estRect = estX !== null
-        ? `<rect x="${estX}" y="${padT}" width="${w - padR - estX}" height="${ch}" fill="#f3f4f6" opacity="0.85"/>`
-        : "";
-
-      const pricePath = prices.map((v, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yPrice(v).toFixed(1)}`).join(" ");
-      const perPts = pers.map((v, i) => v !== null ? `${xAt(i).toFixed(1)},${yPer(v).toFixed(1)}` : null).filter(Boolean);
-      const perPath = perPts.length > 1 ? "M" + perPts.join(" L") : "";
-
-      const epsShapes = rows.map((r, i) => {
-        const cx = xAt(i), cy = yEps(Number(r.eps) || 0);
-        if (r.isEstimate) {
-          return `<polygon points="${cx},${cy - 4.5} ${cx + 4.5},${cy} ${cx},${cy + 4.5} ${cx - 4.5},${cy}" fill="#d97706"/>`;
-        }
-        return `<rect x="${cx - 3.5}" y="${cy - 3.5}" width="7" height="7" fill="#dc2626"/>`;
-      }).join("");
-
-      const priceDots = prices.map((v, i) => {
-        const cx = xAt(i), cy = yPrice(v);
-        return `<circle cx="${cx}" cy="${cy}" r="3.2" fill="#111827"/>`;
-      }).join("");
-
-      const xLabels = rows.map((r, i) =>
-        `<text x="${xAt(i)}" y="${h - 8}" text-anchor="middle" font-size="11" fill="#4b5563" font-weight="600">${escapeHtml(r.year)}</text>`
-      ).join("");
-
-      const perLabels = pers.map((v, i) => {
-        if (v === null) return "";
-        const cx = xAt(i), cy = yPer(v) - 7;
-        return `<text x="${cx}" y="${Math.max(padT + 9, cy)}" text-anchor="middle" font-size="9.5" fill="#2563eb" font-weight="700">${v.toFixed(1)}</text>`;
-      }).join("");
-
-      return `
-        <svg viewBox="0 0 ${w} ${h}">
-          ${estRect}
-          <line x1="${padL}" y1="${padT + ch}" x2="${w - padR}" y2="${padT + ch}" stroke="#d1d5db"/>
-          <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#f3f4f6" stroke-dasharray="3,3"/>
-          <line x1="${padL}" y1="${padT + ch / 2}" x2="${w - padR}" y2="${padT + ch / 2}" stroke="#f3f4f6" stroke-dasharray="3,3"/>
-          ${perPath ? `<path d="${perPath}" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="4,2"/>` : ""}
-          <path d="${pricePath}" fill="none" stroke="#111827" stroke-width="2.2"/>
-          ${priceDots}
-          ${epsShapes}
-          ${perLabels}
-          ${xLabels}
-          <text x="${padL - 4}" y="${padT + 8}" text-anchor="end" font-size="9.5" fill="#6b7280">${Math.round(pMax).toLocaleString()}</text>
-          <text x="${padL - 4}" y="${padT + ch}" text-anchor="end" font-size="9.5" fill="#6b7280">${Math.round(pMin).toLocaleString()}</text>
-          <text x="${w - padR + 4}" y="${padT + 8}" text-anchor="start" font-size="9.5" fill="#dc2626">${eMax >= 100 ? Math.round(eMax).toLocaleString() : eMax.toFixed(1)}</text>
-          <text x="${w - padR + 4}" y="${padT + ch}" text-anchor="start" font-size="9.5" fill="#dc2626">${eMin >= 100 ? Math.round(eMin).toLocaleString() : eMin.toFixed(1)}</text>
-        </svg>
-      `;
-    }
-
-    function buildCompositeChart(rows) {
-      if (!rows || !rows.length) return "";
-      const w = 420, h = 190;
-      const padL = 36, padR = 36, padT = 18, padB = 28;
-      const cw = w - padL - padR, ch = h - padT - padB;
-      const n = rows.length;
-      const step = n > 0 ? cw / n : cw;
-      const opms = rows.map(r => Number(r.opm) || 0);
-      const roes = rows.map(r => Number(r.roe) || 0);
-      const maxPct = Math.max(...opms, ...roes, 10) * 1.2;
-
-      const yPct = v => padT + ch - (Math.max(0, v) / (maxPct || 1)) * ch;
-      const xCenter = i => padL + i * step + step / 2;
-
-      const bars = rows.map((r, i) => {
-        const opm = Number(r.opm) || 0;
-        const bw = Math.min(24, step * 0.48);
-        const bh = ch - (yPct(opm) - padT);
-        const fill = r.isEstimate ? "#fca5a5" : "#a80000";
-        return `
-          <rect x="${xCenter(i) - bw / 2}" y="${yPct(opm)}" width="${bw}" height="${Math.max(0, bh)}" rx="3" fill="${fill}"/>
-          <text x="${xCenter(i)}" y="${Math.max(padT + 9, yPct(opm) - 4)}" text-anchor="middle" font-size="9.5" fill="#7f0000" font-weight="700">${opm.toFixed(1)}%</text>
-        `;
-      }).join("");
-
-      const roePath = roes.map((v, i) => `${i === 0 ? "M" : "L"}${xCenter(i).toFixed(1)},${yPct(v).toFixed(1)}`).join(" ");
-      const roeDots = roes.map((v, i) =>
-        `<circle cx="${xCenter(i)}" cy="${yPct(v)}" r="3.2" fill="#2563eb"/>`
-      ).join("");
-
-      const xLabels = rows.map((r, i) =>
-        `<text x="${xCenter(i)}" y="${h - 8}" text-anchor="middle" font-size="11" fill="#4b5563" font-weight="600">${escapeHtml(r.year)}</text>`
-      ).join("");
-
-      return `
-        <svg viewBox="0 0 ${w} ${h}">
-          <line x1="${padL}" y1="${padT + ch}" x2="${w - padR}" y2="${padT + ch}" stroke="#d1d5db"/>
-          ${bars}
-          <path d="${roePath}" fill="none" stroke="#2563eb" stroke-width="2"/>
-          ${roeDots}
-          ${xLabels}
-        </svg>
-      `;
-    }
-
-    function buildDebtChart(rows) {
-      if (!rows || !rows.length) return "";
-      const w = 420, h = 150;
-      const padL = 28, padR = 20, padT = 20, padB = 26;
-      const cw = w - padL - padR, ch = h - padT - padB;
-      const n = rows.length;
-      const step = n > 0 ? cw / n : cw;
-      const debts = rows.map(r => Number(r.debt) || 0);
-      const maxD = Math.max(...debts, 40) * 1.25;
-      const yD = v => padT + ch - (Math.max(0, v) / (maxD || 1)) * ch;
-      const xCenter = i => padL + i * step + step / 2;
-
-      const bars = rows.map((r, i) => {
-        const d = Number(r.debt) || 0;
-        const bw = Math.min(26, step * 0.5);
-        const bh = ch - (yD(d) - padT);
-        return `
-          <rect x="${xCenter(i) - bw / 2}" y="${yD(d)}" width="${bw}" height="${Math.max(0, bh)}" rx="3" fill="${r.isEstimate ? "#9ca3af" : "#4b5563"}"/>
-          <text x="${xCenter(i)}" y="${Math.max(padT + 9, yD(d) - 4)}" text-anchor="middle" font-size="9.5" fill="#374151" font-weight="700">${d.toFixed(1)}%</text>
-          <text x="${xCenter(i)}" y="${h - 7}" text-anchor="middle" font-size="11" fill="#4b5563" font-weight="600">${escapeHtml(r.year)}</text>
-        `;
-      }).join("");
-
-      return `
-        <svg viewBox="0 0 ${w} ${h}">
-          <line x1="${padL}" y1="${padT + ch}" x2="${w - padR}" y2="${padT + ch}" stroke="#d1d5db"/>
-          ${bars}
-        </svg>
-      `;
-    }
-
-    function renderStock(data) {
-      const tagsHtml = (data.tags || [])
-        .map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("");
-
-      const segRowsHtml = (data.segments || [])
-        .map(s => `
-          <tr>
-            <td style="font-weight:700;">${escapeHtml(s.dept)}</td>
-            <td style="color:#4b5563;">${escapeHtml(s.desc)}</td>
-            <td style="font-weight:700;color:#7f0000;">${escapeHtml(s.sales)}</td>
-          </tr>
-        `).join("");
-
-      const bulletsHtml = (data.bullets || [])
-        .map(b => `<li>${escapeHtml(b)}</li>`).join("");
-
-      const yearRowsHtml = (data.rows || [])
-        .map(r => {
-          const per = (Number(r.eps) > 0 && Number(r.price) > 0)
-            ? (Number(r.price) / Number(r.eps)).toFixed(1)
-            : "-";
-          const yrLabel = r.isEstimate ? `${escapeHtml(r.year)}(E)` : escapeHtml(r.year);
-          return `
-            <tr>
-              <td>${yrLabel}</td>
-              <td>${escapeHtml(r.epsDisplay)}</td>
-              <td class="${chgClass(r.chg)}">${escapeHtml(r.chg)}</td>
-              <td>${r.opm != null ? Number(r.opm).toFixed(1) + "%" : "-"}</td>
-              <td>${r.roe != null ? Number(r.roe).toFixed(1) + "%" : "-"}</td>
-              <td>${per}</td>
+      <div id="segmentsNote" class="text-xs text-gray-500 mb-2"></div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-t border-b border-gray-200">
+          <thead>
+            <tr class="text-gray-500 bg-gray-50">
+              <th class="py-2 px-1 text-left font-semibold">부문</th>
+              <th class="py-2 px-1 text-left font-semibold">주요 내용</th>
+              <th class="py-2 px-1 text-right font-semibold">매출/비중</th>
             </tr>
-          `;
-        }).join("");
+          </thead>
+          <tbody id="segmentsBody" class="divide-y divide-gray-100"></tbody>
+        </table>
+      </div>
 
-      contentEl.innerHTML = `
-        <div class="card">
-          <div class="card-title">기업분석 개요</div>
-          <div class="tags">${tagsHtml}</div>
-          <div class="stock-head">
-            <div>
-              <span class="stock-name">${escapeHtml(data.name)}</span>
-              <span class="stock-code">(${escapeHtml(data.code)})</span>
-            </div>
-            <div class="price-badge">참고가 ${escapeHtml(data.currentPrice)}</div>
-          </div>
-          <p class="summary-text">${escapeHtml(data.summary)}</p>
-          ${segRowsHtml ? `
-            <div style="font-size:11.5px;color:#6b7280;margin-bottom:5px;font-weight:600;">
-              ${escapeHtml(data.segmentsNote || "사업부문별 매출 구성")}
-            </div>
-            <table class="seg-table">
-              <colgroup>
-                <col style="width:21%;">
-                <col style="width:47%;">
-                <col style="width:32%;">
-              </colgroup>
-              <thead>
-                <tr><th>부문</th><th>주요 내용</th><th>매출/비중</th></tr>
-              </thead>
-              <tbody>${segRowsHtml}</tbody>
-            </table>
-          ` : ""}
-          ${bulletsHtml ? `<ul class="bullets">${bulletsHtml}</ul>` : ""}
-        </div>
+      <ul id="bulletsList" class="mt-4 space-y-1.5 text-sm text-gray-700 list-disc pl-5"></ul>
+    </div>
 
-        <div class="card">
-          <div class="card-title">주가 vs EPS 추이 (밸류에이션)</div>
-          <div class="legend">
-            <span class="legend-item"><span class="dot" style="background:#111827;"></span>주가(좌)</span>
-            <span class="legend-item"><span class="sq" style="background:#dc2626;"></span>EPS 확정(우)</span>
-            <span class="legend-item"><span class="sq" style="background:#d97706;transform:rotate(45deg);"></span>EPS 추정(우)</span>
-            <span class="legend-item"><span class="line-icon" style="background:#2563eb;"></span>PER(배)</span>
-          </div>
-          <div class="chart-box">${buildPriceEpsChart(data.rows)}</div>
-          <div class="chart-note">${escapeHtml(data.priceEpsNote || "회색 음영 구간은 추정치입니다.")}</div>
-        </div>
+    <!-- 2. 주가 vs EPS 추이 (밸류에이션) -->
+    <div class="card">
+      <div class="section-title">주가 vs EPS 추이 (밸류에이션)</div>
+      <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-gray-700 mb-2">
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-gray-900 inline-block"></span>주가(좌)</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-[#d32f2f] inline-block"></span>EPS 확정(우)</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-[#f59e0b] rotate-45 inline-block"></span>EPS 추정(우)</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-[#2563eb] inline-block"></span>PER(배)</span>
+      </div>
+      <div id="priceEpsChart" class="w-full"></div>
+      <p id="priceEpsNote" class="text-xs text-gray-500 mt-2"></p>
+    </div>
 
-        <div class="card">
-          <div class="card-title">EPS · 영업이익률 · ROE 추이</div>
-          <div class="legend">
-            <span class="legend-item"><span class="sq" style="background:#a80000;"></span>영업이익률(%)</span>
-            <span class="legend-item"><span class="line-icon" style="background:#2563eb;"></span>ROE(%)</span>
-          </div>
-          <div class="chart-box">${buildCompositeChart(data.rows)}</div>
-        </div>
+    <!-- 3. EPS · 영업이익률 · ROE 추이 -->
+    <div class="card">
+      <div class="section-title">영업이익률 · ROE 추이</div>
+      <div class="flex items-center gap-4 text-xs font-semibold text-gray-700 mb-2">
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-[#990000] inline-block"></span>영업이익률(%)</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-[#2563eb] inline-block"></span>ROE(%)</span>
+      </div>
+      <div id="opmRoeChart" class="w-full"></div>
+    </div>
 
-        <div class="card">
-          <div class="card-title">부채비율 (%)</div>
-          <div class="chart-box">${buildDebtChart(data.rows)}</div>
-        </div>
+    <!-- 4. 부채비율 -->
+    <div class="card">
+      <div class="section-title">부채비율 (%)</div>
+      <div id="debtChart" class="w-full"></div>
+    </div>
 
-        <div class="card">
-          <div class="card-title">${escapeHtml(data.quarterlyTitle || "최근 실적 및 재무 건전성 요약")}</div>
-          <div class="summary-box">
-            ${escapeHtml(data.quarterlySummary || "최근 분기 공시 및 재무 건전성 요약 정보가 제공되지 않습니다.")}
-          </div>
-        </div>
+    <!-- 5. 분기별 실적 및 동향 -->
+    <div class="card">
+      <div id="quarterlyTitle" class="section-title">분기별 실적 및 동향</div>
+      <div class="border-l-4 border-[#990000] bg-gray-50 rounded-r-xl p-4 text-sm leading-relaxed text-gray-800" id="quarterlySummary"></div>
+    </div>
 
-        <div class="card">
-          <div class="card-title">연도별 핵심 실적 요약</div>
-          <div class="table-scroll">
-            <table class="year-table">
-              <thead>
-                <tr>
-                  <th>연도</th>
-                  <th>EPS</th>
-                  <th>증감</th>
-                  <th>영업이익률</th>
-                  <th>ROE</th>
-                  <th>PER</th>
-                </tr>
-              </thead>
-              <tbody>${yearRowsHtml}</tbody>
-            </table>
-          </div>
-          ${data.footnote ? `<div class="footnote">${escapeHtml(data.footnote)}</div>` : ""}
-        </div>
-      `;
-    }
-
-    async function handleSearch() {
-      const q = stockInput.value.trim();
-      if (!q) {
-        showStatus("검색할 종목명 또는 티커를 입력해 주세요.", true);
-        return;
-      }
-      presetBtns.forEach(b => b.classList.remove("active"));
-      searchBtn.disabled = true;
-      searchBtn.textContent = "분석 중...";
-      showStatus(`'${q}' 종목 데이터를 불러오고 있습니다...`);
-
-      try {
-        const res = await fetch("/api/stock", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: q })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || "조회에 실패했습니다.");
-        }
-        renderStock(data);
-        showStatus(`'${data.name} (${data.code})' 분석이 완료되었습니다.`);
-      } catch (err) {
-        showStatus(`오류: ${err.message}`, true);
-      } finally {
-        searchBtn.disabled = false;
-        searchBtn.textContent = "종목 검색";
-      }
-    }
-
-    searchBtn.addEventListener("click", handleSearch);
-    stockInput.addEventListener("keydown", e => {
-      if (e.key === "Enter") handleSearch();
-    });
-
-    presetBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        presetBtns.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const key = btn.getAttribute("data-preset");
-        if (PRESETS[key]) {
-          renderStock(PRESETS[key]);
-          stockInput.value = "";
-          showStatus("");
-        }
-      });
-    });
-
-    renderStock(PRESETS.samsung);
-  </script>
-</body>
-</html>
+    <!-- 6. 연도별 핵심 실적 요약 -->
+    <div class="card">
+      <div class="section-title">연도별 핵심 실적 요약</div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-center">
+          <thead>
+            <tr class="text-gray-500 border-b border-gray-200">
+              <th class="py-2 font-bold">연도
