@@ -206,19 +206,18 @@
   <!-- 하단 토스트 알림 -->
   <div id="toastMsg" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-900/90 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg hidden z-50 whitespace-nowrap"></div>
 
-  <!-- 바탕화면 저장 안내 모달 -->
+  <!-- 바탕화면 저장 단계별 쉬운 안내 모달 -->
   <div id="saveModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 hidden z-50" onclick="closeSaveModal(event)">
-    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl" onclick="event.stopPropagation()">
-      <h3 class="text-base font-extrabold text-gray-900 mb-2">바탕화면(홈 화면) 저장</h3>
-      <p id="saveModalText" class="text-sm text-gray-700 leading-relaxed mb-4"></p>
-      <button onclick="document.getElementById('saveModal').classList.add('hidden')" class="w-full bg-[#990000] text-white text-sm font-bold py-2.5 rounded-xl">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-2xl" onclick="event.stopPropagation()">
+      <h3 class="text-lg font-extrabold text-gray-900 mb-3 text-center">바탕화면(홈 화면) 저장 방법</h3>
+      <div id="saveModalText" class="space-y-2.5 mb-5"></div>
+      <button onclick="document.getElementById('saveModal').classList.add('hidden')" class="w-full bg-[#990000] text-white text-base font-bold py-3 rounded-2xl shadow-md">
         확인
       </button>
     </div>
   </div>
 
   <script>
-    // 브라우저 설치 프롬프트 저장
     let deferredPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -261,12 +260,29 @@
       const isKakao = /kakaotalk/.test(ua);
       const textEl = document.getElementById("saveModalText");
 
+      const stepRow = (num, html) => `
+        <div class="flex items-start gap-2.5 bg-gray-50 border border-gray-200 rounded-2xl p-3">
+          <span class="w-6 h-6 shrink-0 rounded-full bg-[#990000] text-white text-xs font-extrabold flex items-center justify-center mt-0.5">${num}</span>
+          <div class="text-[14px] leading-snug text-gray-800">${html}</div>
+        </div>
+      `;
+
       if (isKakao) {
-        textEl.innerHTML = "카카오톡 창에서는 바로 저장할 수 없습니다.<br><br>오른쪽 아래 <b>점 3개(⋮) → 다른 브라우저로 열기</b> 후 <b>홈 화면에 추가</b>를 눌러 주세요.";
+        textEl.innerHTML =
+          stepRow(1, `오른쪽 아래 <b>점 3개(⋮)</b>를 누르세요.`) +
+          stepRow(2, `<b>다른 브라우저로 열기</b>를 누르세요.`) +
+          stepRow(3, `새 창이 열리면 다시 <b>[바탕화면저장]</b> 버튼을 눌러주세요.`);
       } else if (isIOS) {
-        textEl.innerHTML = "<b>아이폰(Safari)</b> 하단 가운데 <b>공유(□↑)</b> 버튼을 누른 뒤<br><b>홈 화면에 추가</b>를 선택해 주세요.";
+        textEl.innerHTML =
+          stepRow(1, `아이폰(Safari) <b>맨 아래 가운데 공유(□↑)</b> 버튼을 누르세요.`) +
+          stepRow(2, `메뉴를 아래로 내려 <b>홈 화면에 추가</b>를 누르세요.`) +
+          stepRow(3, `오른쪽 위 <b>추가</b>를 누르면 바탕화면에 저장됩니다.`);
       } else {
-        textEl.innerHTML = "브라우저 메뉴(<b>⋮</b> 또는 <b>≡</b>)를 누른 뒤<br><b>설치 및 바로가기 만들기</b> 또는 <b>홈 화면에 추가</b>를 선택해 주세요.";
+        textEl.innerHTML =
+          stepRow(1, `화면 <b>오른쪽 맨 위 점 3개(<span class="text-[#990000] font-extrabold text-base">⋮</span>)</b>를 누르세요.`) +
+          stepRow(2, `메뉴가 열리면 <b>아래로 쭉</b> 내리세요.`) +
+          stepRow(3, `<span class="bg-red-50 text-[#990000] font-extrabold px-1.5 py-0.5 rounded border border-red-200">설치 및 바로가기 만들기</span> (또는 <b>홈 화면에 추가</b>)를 누르세요.`) +
+          stepRow(4, `<b>추가 / 바로가기 만들기</b>를 누르면 바탕화면에 아이콘이 생깁니다.`);
       }
 
       document.getElementById("saveModal").classList.remove("hidden");
