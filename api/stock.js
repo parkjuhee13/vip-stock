@@ -15,9 +15,13 @@ export default async function handler(req, res) {
 
   const systemPrompt = `당신은 유진투자증권 여의도WM센터 VIP 고객용 리서치 애널리스트입니다.
 사용자가 입력한 국내 또는 해외 상장 종목에 대해 반드시 아래 JSON 형식으로만 정확하고 균형 잡힌 기업 분석 데이터를 반환하세요.
-모든 연도(year)는 "23", "24", "25", "26", "27", "28" 같은 2자리 문자열로 작성하고,
-증감(chg)은 "▲35.2%", "▼12.4%", "-" 형식으로 작성하세요.
-부문별 매출(sales)은 간결하게(예: "130.1조", "$115.2B", "약 60%") 작성하세요.`;
+
+[필수 규칙 - 반드시 준수]
+1. rows 배열에는 반드시 "23", "24", "25", "26", "27", "28" 총 6개 연도 데이터를 모두 빠짐없이 순서대로 포함해야 합니다. (절대 3개만 생성하지 마세요.)
+2. "23", "24", "25"는 확정치(isEstimate: false 또는 25년은 추정치 가능), "26", "27", "28"은 컨센서스/추정치(isEstimate: true)로 작성하세요.
+3. 각 연도마다 eps, epsDisplay, price, opm, roe, debt 값을 모두 숫자로 채워 넣으세요.
+4. 증감(chg)은 전년 대비 EPS 증감률을 "▲35.2%", "▼12.4%", "-" 형식으로 작성하세요.
+5. 부문별 매출(sales)은 간결하게(예: "130.1조", "$115.2B", "약 60%") 작성하세요.`;
 
   const responseSchema = {
     type: "OBJECT",
@@ -60,7 +64,7 @@ export default async function handler(req, res) {
             roe: { type: "NUMBER" },
             debt: { type: "NUMBER" },
           },
-          required: ["year", "eps", "epsDisplay", "isEstimate", "chg"],
+          required: ["year", "eps", "epsDisplay", "price", "isEstimate", "chg", "opm", "roe", "debt"],
         },
       },
       footnote: { type: "STRING" },
@@ -86,7 +90,9 @@ export default async function handler(req, res) {
         role: "user",
         parts: [
           {
-            text: `종목명 또는 티커: ${query.trim()}\n최신 실적 및 컨센서스 기준으로 한 장 분석 데이터를 생성해 주세요.`,
+            text: `종목명 또는 티커: ${query.trim()}
+최신 실적 및 컨센서스 기준으로 한 장 분석 데이터를 생성해 주세요.
+중요: rows 배열에는 반드시 2023년("23")부터 2028년("28")까지 총 6개 연도("23", "24", "25", "26", "27", "28")가 모두 들어가야 합니다.`,
           },
         ],
       },
@@ -104,7 +110,6 @@ export default async function handler(req, res) {
   try {
     let lastError = "알 수 없는 오류";
 
-    // 일시적 혼잡(503, 429, high demand) 시 최대 3회 자동 재시도
     for (let attempt = 1; attempt <= 3; attempt++) {
       const apiRes = await fetch(url, {
         method: "POST",
