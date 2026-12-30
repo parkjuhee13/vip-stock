@@ -47,9 +47,9 @@ export default async function handler(req, res) {
     }
   }
 
-  // Yahoo Finance에서 실제 전일 종가 및 2023~2025년 연말 종가 조회
+  // Yahoo Finance에서 실제 전일 종가 및 2023~2025년 연말 종가 조회 (일봉 + 거래소 현지 시간 기준)
   async function fetchYahooPrices(symbol) {
-    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=5y&interval=1mo`;
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=5y&interval=1d`;
     const r = await fetch(url, {
       headers: { "User-Agent": "Mozilla/5.0" },
     });
@@ -60,19 +60,27 @@ export default async function handler(req, res) {
     if (!result) return null;
 
     const meta = result.meta || {};
-    const currency = meta.currency || (symbol.endsWith(".KS") || symbol.endsWith(".KQ") ? "KRW" : "USD");
+    const isKR = symbol.endsWith(".KS") || symbol.endsWith(".KQ");
+    const currency = meta.currency || (isKR ? "KRW" : "USD");
+    const timeZone = isKR ? "Asia/Seoul" : (meta.exchangeTimezoneName || "America/New_York");
     const lastPrice = meta.regularMarketPrice ?? meta.previousClose ?? null;
 
     const timestamps = result.timestamp || [];
     const closes = result.indicators?.quote?.[0]?.close || [];
+
+    const yearFormatter = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+    });
 
     const yearEndPrices = {};
     for (let i = 0; i < timestamps.length; i++) {
       const c = closes[i];
       if (c === null || c === undefined || isNaN(c)) continue;
       const d = new Date(timestamps[i] * 1000);
-      const yr = String(d.getUTCFullYear()).slice(-2); // "23", "24", "25"
+      const yr = yearFormatter.format(d).slice(-2); // 거래소 현지 시간 기준 "23", "24", "25"
       if (yr === "23" || yr === "24" || yr === "25") {
+        // 일봉이 시간순으로 들어오므로 마지막에 덮어씌워지는 값이 해당 연도 최종 거래일 종가
         yearEndPrices[yr] = currency === "KRW" ? Math.round(c) : Number(c.toFixed(2));
       }
     }
@@ -245,7 +253,7 @@ export default async function handler(req, res) {
         let finalPrice = null;
 
         if (yrNum <= 25) {
-          // 23~25년: 연말 종가
+          // 23~25년: 연말 마지막 거래일 종가
           if (marketData?.yearEndPrices?.[yr] !== undefined) {
             finalPrice = marketData.yearEndPrices[yr];
           } else {
