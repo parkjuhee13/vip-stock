@@ -79,48 +79,63 @@ export default async function handler(req, res) {
     ],
   };
 
-  try {
-    const apiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey.trim()}`,
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: systemPrompt }] },
+    contents: [
       {
+        role: "user",
+        parts: [
+          {
+            text: `종목명 또는 티커: ${query.trim()}\n최신 실적 및 컨센서스 기준으로 한 장 분석 데이터를 생성해 주세요.`,
+          },
+        ],
+      },
+    ],
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema,
+      temperature: 0.2,
+    },
+  });
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey.trim()}`;
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  try {
+    let lastError = "알 수 없는 오류";
+
+    // 일시적 혼잡(503, 429, high demand) 시 최대 3회 자동 재시도
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const apiRes = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [
-            {
-              role: "user",
-              parts: [
-                {
-                  text: `종목명 또는 티커: ${query.trim()}\n최신 실적 및 컨센서스 기준으로 한 장 분석 데이터를 생성해 주세요.`,
-                },
-              ],
-            },
-          ],
-          generationConfig: {
-            responseMimeType: "application/json",
-            responseSchema,
-            temperature: 0.2,
-          },
-        }),
+        body: payload,
+      });
+
+      const data = await apiRes.json();
+
+      if (apiRes.ok && !data.error) {
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (rawText) {
+          return res.status(200).json(JSON.parse(rawText));
+        }
+        lastError = `응답 데이터 없음 (${data?.candidates?.[0]?.finishReason || "unknown"})`;
+      } else {
+        lastError = data?.error?.message || `HTTP ${apiRes.status} 오류`;
       }
-    );
 
-    const data = await apiRes.json();
+      const isTemporary =
+        apiRes.status === 503 ||
+        apiRes.status === 429 ||
+        lastError.toLowerCase().includes("high demand") ||
+        lastError.toLowerCase().includes("temporary");
 
-    if (!apiRes.ok || data.error) {
-      const errMsg = data?.error?.message || `HTTP ${apiRes.status} 오류`;
-      return res.status(apiRes.status || 500).json({ error: `Gemini API 오류: ${errMsg}` });
+      if (!isTemporary || attempt === 3) {
+        return res.status(apiRes.status || 500).json({ error: `Gemini API 오류: ${lastError}` });
+      }
+
+      await sleep(1500);
     }
-
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) {
-      const finishReason = data?.candidates?.[0]?.finishReason || "응답 없음";
-      return res.status(502).json({ error: `종목 데이터를 생성하지 못했습니다. (사유: ${finishReason})` });
-    }
-
-    const parsed = JSON.parse(rawText);
-    return res.status(200).json(parsed);
   } catch (err) {
     return res.status(500).json({ error: `서버 오류: ${err.message}` });
   }
