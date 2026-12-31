@@ -56,13 +56,22 @@ export default async function handler(req, res) {
 
   // Yahoo Finance에서 실제 전일 종가 및 2023~2025년 연말 종가 조회 (KS/KQ 자동 교차 시도)
   async function fetchYahooPrices(symbol) {
-    const candidates = [symbol];
-    if (symbol.endsWith(".KQ")) candidates.push(symbol.replace(/\.KQ$/, ".KS"));
-    else if (symbol.endsWith(".KS")) candidates.push(symbol.replace(/\.KS$/, ".KQ"));
+    const cleanSym = (symbol || "").trim();
+    if (!cleanSym) return null;
+
+    const candidates = [cleanSym];
+    if (/^\d{6}$/.test(cleanSym)) {
+      candidates.length = 0;
+      candidates.push(`${cleanSym}.KQ`, `${cleanSym}.KS`);
+    } else if (cleanSym.endsWith(".KQ")) {
+      candidates.push(cleanSym.replace(/\.KQ$/, ".KS"));
+    } else if (cleanSym.endsWith(".KS")) {
+      candidates.push(cleanSym.replace(/\.KS$/, ".KQ"));
+    }
 
     const hosts = ["query1.finance.yahoo.com", "query2.finance.yahoo.com"];
     let json = null;
-    let matchedSymbol = symbol;
+    let matchedSymbol = cleanSym;
 
     outer: for (const sym of candidates) {
       for (const host of hosts) {
@@ -147,15 +156,17 @@ export default async function handler(req, res) {
   }
 
   try {
-    // 1단계: 종목명/티커 -> Yahoo Finance 심볼 변환
+    // 1단계: 종목명/티커 -> Yahoo Finance 심볼 변환 (사명 변경 종목은 기존 종목코드로 변환)
     const symbolInfo = await callGemini({
+      tools: [{ googleSearch: {} }],
       contents: [
         {
           role: "user",
           parts: [
             {
-              text: `다음 입력값에 해당하는 상장 기업의 Yahoo Finance 심볼을 JSON으로만 반환하세요.
-- 국내 코스피 종목은 뒤에 ".KS" (예: 삼성전자 -> "005930.KS", 파미셀 -> "005690.KS", SK하이닉스 -> "000660.KS")
+              text: `다음 입력값에 해당하는 상장 기업의 Yahoo Finance 심볼을 Google 검색으로 확인해 JSON으로만 반환하세요.
+- 사명이 변경된 기업이라도 KRX 6자리 종목코드가 유지되므로 반드시 해당 종목코드로 반환하세요 (예: LIG아큐버/이노와이어리스 -> "073490.KQ").
+- 국내 코스피 종목은 뒤에 ".KS" (예: 삼성전자 -> "005930.KS", SK하이닉스 -> "000660.KS")
 - 국내 코스닥 종목은 뒤에 ".KQ" (예: 알테오젠 -> "196170.KQ")
 - 미국/해외 종목은 티커 그대로 (예: 일라이릴리 -> "LLY", 엔비디아 -> "NVDA")
 입력값: ${query.trim()}`,
@@ -256,7 +267,7 @@ export default async function handler(req, res) {
       ],
     };
 
-    const [marketData, parsed] = await Promise.all([
+    let [marketData, parsed] = await Promise.all([
       yahooSymbol ? fetchYahooPrices(yahooSymbol).catch(() => null) : Promise.resolve(null),
       callGemini({
         systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -280,6 +291,14 @@ Google 검색으로 2023~2025년 실제 확정 실적(EPS, 영업이익률, ROE,
         },
       }),
     ]);
+
+    // 1단계 심볼로 Yahoo Finance 조회에 실패했더라도, 2단계 결과의 6자리 종목코드로 재조회
+    if (!marketData && parsed?.code) {
+      const codeMatch = String(parsed.code).match(/\d{6}/);
+      if (codeMatch) {
+        marketData = await fetchYahooPrices(codeMatch[0]).catch(() => null);
+      }
+    }
 
     // 자체 서비스/리서치 관련 태그 제거
     if (Array.isArray(parsed.tags)) {
@@ -314,7 +333,6 @@ Google 검색으로 2023~2025년 실제 확정 실적(EPS, 영업이익률, ROE,
 
         if (yrNum <= 25) {
           if (marketData) {
-            // Yahoo Finance 조회 성공 시, 실제 거래 이력이 있는 연도만 표시 (상장 전 연도는 null)
             finalPrice = marketData.yearEndPrices?.[yr] ?? null;
           } else {
             finalPrice = row.price > 0 ? row.price : null;
