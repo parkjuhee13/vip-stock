@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>유진VIP종목</title>
-  <!-- 스마트폰 홈 화면 아이콘 설정 -->
   <meta name="theme-color" content="#990000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -152,7 +151,7 @@
         <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-gray-900 inline-block"></span>주가(좌)</span>
         <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-[#d32f2f] inline-block"></span>EPS 확정(우)</span>
         <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-[#f59e0b] rotate-45 inline-block"></span>EPS 추정(우)</span>
-        <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-[#2563eb] inline-block"></span>PER(배)</span>
+        <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-[#2563eb] inline-block"></span>PER(배·선행포함)</span>
       </div>
       <div id="priceEpsChart" class="w-full"></div>
       <p id="priceEpsNote" class="text-xs text-gray-500 mt-2"></p>
@@ -312,7 +311,7 @@
         "범용 메모리 수급 개선에 따른 중장기 실적 회복 사이클 기대",
         "선단 공정 파운드리 수율 개선 및 신규 빅테크 고객 확보가 핵심 변수"
       ],
-      priceEpsNote: "주가는 Yahoo Finance 실제 시세(23~25년 연말 종가, 26년 전일 종가) 기준이며, 27~28년 미래 주가는 표시하지 않습니다.",
+      priceEpsNote: "주가는 Yahoo Finance 실제 시세(23~25년 연말 종가, 26년 전일 종가) 기준이며, 27~28년 미래 주가는 표시하지 않습니다. (27~28년 PER은 전일 종가 기준 선행 PER)",
       quarterlyTitle: "분기별 실적 및 동향",
       quarterlySummary: "메모리 반도체 가격 안정화와 고부가 AI 메모리 비중 확대에 힘입어 수익성 개선 흐름이 이어지고 있습니다.",
       rows: [
@@ -323,7 +322,7 @@
         { year: "27", eps: 7900, epsDisplay: "7,900원", price: null, isEstimate: true, chg: "▲16.2%", opm: 15.1, roe: 11.4, debt: 25.2 },
         { year: "28", eps: 8600, epsDisplay: "8,600원", price: null, isEstimate: true, chg: "▲8.9%", opm: 15.9, roe: 11.9, debt: 24.5 }
       ],
-      footnote: "본 자료는 전일 종가 및 시장 컨센서스를 바탕으로 작성된 투자 참고용 자료입니다."
+      footnote: "※ 27~28(E) PER은 현재 주가(26년 전일 종가) 기준 선행(Forward) PER입니다."
     };
 
     function formatShortNum(num) {
@@ -346,10 +345,12 @@
 
       document.getElementById("summaryText").textContent = data.summary || "";
       document.getElementById("segmentsNote").textContent = data.segmentsNote || "";
-      document.getElementById("priceEpsNote").textContent = data.priceEpsNote || "주가는 Yahoo Finance 실제 시세 기준이며, 27~28년 미래 주가는 표시하지 않습니다.";
+      document.getElementById("priceEpsNote").textContent =
+        (data.priceEpsNote || "주가는 Yahoo Finance 실제 시세 기준이며, 27~28년 미래 주가는 표시하지 않습니다.") +
+        " (27~28년 PER은 전일 종가 기준 선행 PER)";
       document.getElementById("quarterlyTitle").textContent = data.quarterlyTitle || "분기별 실적 및 동향";
       document.getElementById("quarterlySummary").textContent = data.quarterlySummary || "";
-      document.getElementById("footnoteText").textContent = data.footnote || "본 자료는 전일 종가 및 시장 컨센서스를 바탕으로 작성된 투자 참고용 자료입니다.";
+      document.getElementById("footnoteText").textContent = "※ 27~28(E) PER은 현재 주가(26년 전일 종가) ÷ 각 연도 EPS로 계산한 선행(Forward) PER입니다.";
 
       const tagsRow = document.getElementById("tagsRow");
       tagsRow.innerHTML = (data.tags || [])
@@ -380,7 +381,6 @@
       summaryBody.innerHTML = rows.map(r => {
         const yLabel = r.isEstimate ? `${r.year}(E)` : r.year;
         const chgColor = (r.chg || "").includes("▲") ? "text-red-600" : (r.chg || "").includes("▼") ? "text-blue-600" : "text-gray-500";
-        // 27~28년은 현재 주가 기준 선행(Forward) PER 표시
         const basePrice = r.price > 0 ? r.price : (Number(r.year) >= 27 ? currentPriceVal : null);
         const per = r.eps > 0 && basePrice > 0 ? (basePrice / r.eps).toFixed(1) : "-";
         return `
@@ -390,17 +390,17 @@
             <td class="py-2.5 font-semibold ${chgColor}">${r.chg || "-"}</td>
             <td class="py-2.5 text-gray-700">${r.opm !== undefined ? r.opm.toFixed(1) + "%" : "-"}</td>
             <td class="py-2.5 text-blue-600 font-semibold">${r.roe !== undefined ? r.roe.toFixed(1) + "%" : "-"}</td>
-            <td class="py-2.5 text-gray-700">${per}</td>
+            <td class="py-2.5 font-semibold ${Number(r.year) >= 27 ? 'text-blue-700' : 'text-gray-700'}">${per}</td>
           </tr>
         `;
       }).join("");
 
-      renderPriceEpsChart(rows);
+      renderPriceEpsChart(rows, currentPriceVal);
       renderOpmRoeChart(rows);
       renderDebtChart(rows);
     }
 
-    function renderPriceEpsChart(rows) {
+    function renderPriceEpsChart(rows, currentPriceVal) {
       const container = document.getElementById("priceEpsChart");
       if (!rows.length) { container.innerHTML = ""; return; }
 
@@ -422,7 +422,11 @@
       const maxE = Math.max(...epsList) * 1.2 || 10;
       const getYE = (v) => padT + plotH - ((v - minE) / (maxE - minE || 1)) * plotH;
 
-      const perList = rows.map(r => (r.eps > 0 && r.price > 0 ? r.price / r.eps : null));
+      // 27~28년도 현재 주가 기준 선행 PER 계산해서 차트에 표시
+      const perList = rows.map(r => {
+        const basePrice = r.price > 0 ? r.price : (Number(r.year) >= 27 ? currentPriceVal : null);
+        return r.eps > 0 && basePrice > 0 ? basePrice / r.eps : null;
+      });
       const validPers = perList.filter(v => v !== null);
       const minPer = validPers.length ? Math.min(...validPers) * 0.8 : 0;
       const maxPer = validPers.length ? Math.max(...validPers) * 1.2 : 30;
